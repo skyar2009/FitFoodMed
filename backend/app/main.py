@@ -21,15 +21,13 @@ from app.api.api_v1.api import api_router
 async def lifespan(app: FastAPI):
     """应用程序生命周期管理"""
     # 启动时创建数据库表
-    async with engine.begin() as conn:
-        # 在生产环境中应该使用 Alembic 迁移
-        # await conn.run_sync(Base.metadata.create_all)
-        pass
+    # 在生产环境中应该使用 Alembic 迁移
+    # Base.metadata.create_all(bind=engine)
     
     yield
     
     # 关闭时清理资源
-    await engine.dispose()
+    engine.dispose()
 
 
 # 创建 FastAPI 应用实例

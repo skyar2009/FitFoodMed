@@ -41,4 +41,4 @@ python-dotenv==1.0.0
 redis==5.0.1
 
 # File Upload
-python-pillow==10.1.0
+Pillow==10.1.0

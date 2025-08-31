@@ -48,6 +48,9 @@ class User(Base):
     # 关系定义
     body_metrics = relationship("BodyMetrics", back_populates="user")
     glucose_records = relationship("GlucoseRecord", back_populates="user")
+    cgm_devices = relationship("CGMDevice", back_populates="user")
+    cgm_readings = relationship("CGMGlucoseReading", back_populates="user")
+    glucose_alerts = relationship("GlucoseAlert", back_populates="user")
     
     def __repr__(self):
         return f"<User(id={self.id}, nickname={self.nickname}, openid={self.openid})>"

@@ -4,7 +4,8 @@
 """
 
 from typing import Any, List, Optional, Union
-from pydantic import AnyHttpUrl, BaseSettings, validator, PostgresDsn
+from pydantic import AnyHttpUrl, field_validator, ValidationInfo
+from pydantic_settings import BaseSettings
 import os
 
 
@@ -35,7 +36,8 @@ class Settings(BaseSettings):
     # 受信任主机 (生产环境)
     ALLOWED_HOSTS: List[str] = ["localhost", "127.0.0.1"]
     
-    @validator("BACKEND_CORS_ORIGINS", pre=True)
+    @field_validator("BACKEND_CORS_ORIGINS", mode="before")
+    @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -44,26 +46,27 @@ class Settings(BaseSettings):
         raise ValueError(v)
     
     # 数据库配置
-    POSTGRES_SERVER: str = "localhost"
-    POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = "password"
+    POSTGRES_SERVER: str = "postgres"  # Docker service name
+    POSTGRES_USER: str = "fitfoodmed"
+    POSTGRES_PASSWORD: str = "fitfoodmed2025"
     POSTGRES_DB: str = "fitfoodmed"
     POSTGRES_PORT: int = 5432
     
-    DATABASE_URL: Optional[PostgresDsn] = None
+    DATABASE_URL: Optional[str] = None
     
-    @validator("DATABASE_URL", pre=True)
-    def assemble_db_connection(cls, v: Optional[str], values: dict) -> Any:
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def assemble_db_connection(cls, v: Optional[str], info: ValidationInfo) -> Any:
         if isinstance(v, str):
             return v
-        return PostgresDsn.build(
-            scheme="postgresql+asyncpg",
-            user=values.get("POSTGRES_USER"),
-            password=values.get("POSTGRES_PASSWORD"),
-            host=values.get("POSTGRES_SERVER"),
-            port=str(values.get("POSTGRES_PORT")),
-            path=f"/{values.get('POSTGRES_DB') or ''}",
-        )
+        # Build the database URL string directly
+        values = info.data
+        user = values.get("POSTGRES_USER", "fitfoodmed")
+        password = values.get("POSTGRES_PASSWORD", "fitfoodmed2025")
+        server = values.get("POSTGRES_SERVER", "postgres")
+        port = values.get("POSTGRES_PORT", 5432)
+        db = values.get("POSTGRES_DB", "fitfoodmed")
+        return f"postgresql://{user}:{password}@{server}:{port}/{db}"
     
     # Redis配置 (可选)
     REDIS_URL: str = "redis://localhost:6379/0"

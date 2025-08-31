@@ -1,0 +1,11 @@
+# 开发环境配置
+services:
+  backend:
+    volumes:
+      - ./backend:/app  # 开发环境可读写，支持热重载
+      - backend_logs:/app/logs
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
